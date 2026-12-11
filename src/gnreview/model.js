@@ -7,9 +7,9 @@ export const REASON_MAX = 200;
 
 // em and en dashes and their kin, as the server refuses them; emoji; control characters and the marks that turn text
 // around (the sender reads the reason in their own list)
-const DASHES = /[‒-―⸺⸻]/;
+const DASHES = /[\u2012-\u2015\u2E3A\u2E3B]/;
 const PICTURE = /\p{Extended_Pictographic}/u;
-const CONTROL = /[\p{Cc}‪-‮⁦-⁩]/u;
+const CONTROL = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/u;
 
 /** A reason as the server keeps it: NFC, runs of white space one space, trimmed. */
 export const tidyReason = (raw) => String(raw ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim();

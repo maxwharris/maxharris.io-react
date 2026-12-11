@@ -14,13 +14,13 @@ test("a reason: the server's rules, said before sending", () => {
   for (const empty of [undefined, null, '', '   ', '\n']) assert.match(reasonProblem(empty), /write a short reason/);
   assert.equal(reasonProblem('y'.repeat(REASON_MAX)), null, 'exactly 200 is fine');
   assert.match(reasonProblem('y'.repeat(REASON_MAX + 1)), /at most 200/);
-  assert.equal(charCount('\u{1F319}é'), 2, 'counted as the server counts: code points');
-  assert.equal(reasonProblem(`${'é'.repeat(REASON_MAX)}`), null, 'an accented letter is one character');
-  for (const dash of ['‒', '–', '—', '―', '⸺', '⸻']) assert.match(reasonProblem(`Too dark ${dash} sorry`), /dashes/);
+  assert.equal(charCount('\u{1F319}\u00E9'), 2, 'counted as the server counts: code points');
+  assert.equal(reasonProblem(`${'\u00E9'.repeat(REASON_MAX)}`), null, 'an accented letter is one character');
+  for (const dash of ['\u2012', '\u2013', '\u2014', '\u2015', '\u2E3A', '\u2E3B']) assert.match(reasonProblem(`Too dark ${dash} sorry`), /dashes/);
   assert.equal(reasonProblem('A well-lit street, not a portrait.'), null, 'a hyphen is fine');
   assert.match(reasonProblem('Too dark \u{1F319}'), /emoji/);
   assert.match(reasonProblem('Too dark\u0007'), /control/);
-  assert.match(reasonProblem('Too dark ‮yrros'), /control/);
+  assert.match(reasonProblem('Too dark \u202Eyrros'), /control/);
   assert.match(reasonProblem('Too dark \uD800'), /cannot be shown/);
   for (const r of REASONS) assert.equal(reasonProblem(r), null, r);
 });
@@ -109,6 +109,6 @@ test('the details in words', () => {
   assert.equal(low('Sent to GuessNYC. NYC is fine.'), 'sent to GuessNYC. NYC is fine.', 'a name in capitals stays');
   assert.equal(low(''), '');
   for (const words of [colourText('display-p3'), colourText('other'), yearLong({ ...p, exact: false }), ...REASONS]) {
-    assert.ok(!/[‒-―⸺⸻]/.test(words), `no dashes: ${words}`);
+    assert.ok(!/[\u2012-\u2015\u2E3A\u2E3B]/.test(words), `no dashes: ${words}`);
   }
 });

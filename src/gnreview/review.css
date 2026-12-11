@@ -116,8 +116,9 @@
   .gr-row{min-height:64px}
   .gr-pic{--maxh:54vh}
   .gr-why textarea{font-size:16px}
-  .gr-acts .btn,.gr-why .btn,.gr-gate .btn{min-height:44px}
-  .gr-chips button{min-height:38px}
+  .gr-acts .btn,.gr-why .btn,.gr-gate .btn,.gr-gone .btn,.gr-back{min-height:44px}
+  .gr-chips button{min-height:44px}
+  .gr-dl .lnk{min-height:44px;margin:-10px 0}
   .gr-ib{width:44px;height:44px}
   .gr{padding-bottom:max(22px,env(safe-area-inset-bottom))}
 }
