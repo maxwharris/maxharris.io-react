@@ -353,7 +353,7 @@ function Photo({ p, wide, busy, done, nextUp, onBack, onOpen, onPick, onDecline,
 
       {why === null && (
         <div className="gr-acts">
-          {p.status === 'waiting' && (
+          {p.status === 'waiting' && p.file === 'kept' && (
             <button type="button" className="btn acc g" disabled={!!busy} onClick={onPick}><Ic name="check" />{busy === 'pick' ? 'picking' : 'pick'}</button>
           )}
           {canDecline && (
@@ -368,6 +368,9 @@ function Photo({ p, wide, busy, done, nextUp, onBack, onOpen, onPick, onDecline,
         <p className="gr-note">{p.inGame
           ? `in the game as photo ${p.inGame}. taking it out is the lead's, by hand.`
           : 'picked: the lead adds it to the game (export, curate/submission.py, then import: docs/b13-submissions.md).'}</p>
+      )}
+      {why === null && p.status === 'waiting' && p.file === 'missing' && !done && (
+        <p className="gr-note">without its file it cannot be picked: the game needs the photo itself. decline it, or ask the lead to look.</p>
       )}
       {p.status === 'not picked' && !done && (
         <p className="gr-note">not picked {dayText(p.decided)}. the sender reads: &quot;{p.reason}&quot;</p>
