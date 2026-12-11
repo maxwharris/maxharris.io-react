@@ -90,9 +90,11 @@ export default function Review({ win }) {
     return () => ro.disconnect();
   }, [phone]);
 
-  const signedOut = useCallback(() => {
+  // the photos give way to what to do first: 'signedout' (sign in through the catalog) or 'passkey' (signed in there
+  // with an authenticator code, and the review needs a passkey)
+  const gate = useCallback((phase) => {
     seq.current += 1;
-    setSnap({ phase: 'signedout', queue: null, error: '', stale: false });
+    setSnap({ phase, queue: null, error: '', stale: false });
   }, []);
 
   const load = useCallback(async ({ quiet = false } = {}) => {
@@ -105,7 +107,7 @@ export default function Review({ win }) {
       setSnap({ phase: 'ready', queue, error: '', stale: false });
     } catch (err) {
       if (my !== seq.current) return;
-      if (err.signin) setSnap({ phase: 'signedout', queue: null, error: '', stale: false });
+      if (err.signin || err.passkey) setSnap({ phase: err.passkey ? 'passkey' : 'signedout', queue: null, error: '', stale: false });
       // a quiet look that fails keeps what the window has, and says it is not up to date
       else setSnap((s) => (quiet && s.queue ? { ...s, stale: true } : { phase: 'error', queue: null, error: low(err.message), status: err.status, stale: false }));
     } finally {
@@ -182,8 +184,8 @@ export default function Review({ win }) {
       await load({ quiet: true });
       return true;
     } catch (err) {
-      if (err.signin) {
-        signedOut();
+      if (err.signin || err.passkey) {
+        gate(err.passkey ? 'passkey' : 'signedout');
         return false;
       }
       setDone({ id: p.id, text: low(err.message), ok: false });
@@ -195,8 +197,22 @@ export default function Review({ win }) {
     }
   }
 
-  // ---------------------------------------------------------------- signed out, offline, loading
+  // ---------------------------------------------------------------- signed out, a code's sign-in, offline, loading
 
+  if (snap.phase === 'passkey') {
+    return (
+      <div className="gr" ref={root}>
+        <Head sub="needs your passkey" />
+        <Gate icon={<Icon name="lock" />} title="this needs your passkey">
+          <p>you signed in to the catalog with an authenticator code. the photos players send stay behind a passkey: review from a device that has yours, or sign out at the catalog (settings, in a new tab) and sign in again with your passkey.</p>
+          <div className="row">
+            <a className="btn acc g" href={api.CATALOG_SETTINGS} target="_blank" rel="noopener noreferrer"><Icon name="out" />open the catalog&apos;s settings</a>
+            <button type="button" className="btn g" onClick={() => load()}>try again</button>
+          </div>
+        </Gate>
+      </div>
+    );
+  }
   if (snap.phase === 'signedout') {
     return (
       <div className="gr" ref={root}>
@@ -275,7 +291,7 @@ export default function Review({ win }) {
               onOpen={open}
               onPick={() => act('pick', sel)}
               onDecline={(reason) => act('decline', sel, reason)}
-              onSignedOut={signedOut}
+              onGate={gate}
             />
           ) : (
             <div className="gr-empty">
@@ -316,7 +332,7 @@ function Row({ p, on, onOpen }) {
 
 // ---------------------------------------------------------------- one photo
 
-function Photo({ p, wide, busy, done, nextUp, onBack, onOpen, onPick, onDecline, onSignedOut }) {
+function Photo({ p, wide, busy, done, nextUp, onBack, onOpen, onPick, onDecline, onGate }) {
   const [why, setWhy] = useState(null); // the reason being written, or null
   const [tried, setTried] = useState(false);
   const area = useRef(null);
@@ -338,7 +354,7 @@ function Photo({ p, wide, busy, done, nextUp, onBack, onOpen, onPick, onDecline,
       {!wide && (
         <button type="button" className="gr-back g" onClick={onBack}><Icon name="back" />all photos</button>
       )}
-      <Picture key={p.file} p={p} onSignedOut={onSignedOut} />
+      <Picture key={p.file} p={p} onGate={onGate} />
       <header className="gr-ph">
         <h3 id="gr-ph-h">photo {p.id}</h3>
         <Pill status={p.status} />
@@ -441,14 +457,14 @@ const GONE_WORDS = {
   failed: 'the photo did not load.',
 };
 
-function Picture({ p, onSignedOut }) {
+function Picture({ p, onGate }) {
   const [state, setState] = useState(p.file === 'kept' ? 'loading' : p.file);
   const [tries, setTries] = useState(0);
   const u = upright(p);
 
   const failed = async () => {
     const why = await api.whyNoImage(p.id);
-    if (why === 'signin') onSignedOut();
+    if (why === 'signin' || why === 'passkey') onGate(why === 'passkey' ? 'passkey' : 'signedout');
     else setState(why);
   };
 
