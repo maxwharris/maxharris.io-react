@@ -43,6 +43,8 @@ async function call(method, path, body, signal) {
   const data = await res.json().catch(() => null);
   if (res.status === 401) throw new ReviewError(401, 'sign in through the catalog first.', { signin: true });
   if (!res.ok) throw new ReviewError(res.status, said(res.status, data), { kind: (data && data.kind) || '' });
+  // a page where the review's answer should be: the GuessNYC server (or the site's block for it) is not there yet
+  if (!data || typeof data !== 'object') throw new ReviewError(res.status, 'the review is not answering here yet. try again later.');
   return data;
 }
 
