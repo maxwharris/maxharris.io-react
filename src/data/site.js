@@ -222,6 +222,13 @@ export const work = allWork
 // app icon if it has one (appIcon), otherwise a drawn glyph (icon).
 export const personal = [
   {
+    key: 'guessnyc',
+    status: 'live',
+    title: 'GuessNYC',
+    description: 'a daily new york photo game: five photos a day, mostly taken by everyday people from the 1890s to now. guess the year each was taken and drop a pin where. built with react, node and postgres, with leaderboards, friend groups, past days to catch up on, and a way for players to send in their own photos.',
+    link: 'https://guessnyc.com',
+  },
+  {
     key: 'dahw',
     status: 'live',
     shot: false,
