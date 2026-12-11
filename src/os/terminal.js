@@ -181,6 +181,13 @@ export function runCommand(raw, ctx) {
         else out('no answer.\n<span class="c2">some doors only open from the inside.</span>');
       });
       break;
+    case 'review':
+      // review: Max's window for the photos players send to GuessNYC (src/gnreview), signed in through the catalog. Not in
+      // help or completion, like radio admin; it is his. Anything after it is not this command.
+      if (a) { say(`msh: command not found: ${c0}. try help.`); break; }
+      say('opening the photo review...', 'c2');
+      actions.open('gnreview', {}, ctx.origin());
+      break;
     case 'catalog':
       // also unlisted: the library is private, so only someone who knows to type it gets the door
       say('opening the catalog...', 'c2');

@@ -8,6 +8,12 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 export default defineConfig(async ({ command }) => ({
   plugins: [
     react(),
+    // GNREVIEW_MOCK=1 npm run dev: a stand-in for the catalog's sign-in (its session check, a sign-in page and the cookie)
+    // for the GuessNYC photo review (scripts/gnreview-mock.js). First, so it answers the session check before the radio's
+    // mocks answer every other catalog route. Dev server only, like them.
+    command === 'serve' && process.env.GNREVIEW_MOCK === '1' && (await import('./scripts/gnreview-mock.js')).gnreviewMock({
+      others: process.env.RADIO_MOCK === '1' || process.env.RADIO_ADMIN_MOCK === '1',
+    }),
     // RADIO_ADMIN_MOCK=1 npm run dev: the catalog routes the radio admin calls (crates, search, reorder, the radio's list)
     // answered from a library in memory (scripts/radio-admin-mock.js). Dev server only, like the radio's mock below.
     command === 'serve' && process.env.RADIO_ADMIN_MOCK === '1' && (await import('./scripts/radio-admin-mock.js')).radioAdminMock(),
@@ -39,6 +45,9 @@ export default defineConfig(async ({ command }) => ({
       '/socket.io': { target: 'http://localhost:3001', ws: true },
       // the radio reads the catalog's public radio routes: the live site, or CATALOG_API (RADIO_MOCK=1 answers locally)
       '/catalog/api': { target: process.env.CATALOG_API || 'https://maxharris.io', changeOrigin: true },
+      // the photo review (src/gnreview) talks to the GuessNYC server: a dev server of it here (GUESSNYC_API, its port 3005 by
+      // default), never the live one. The Host is kept, so the server takes the review's changes as from its own page.
+      '/catalog/guessnyc-review': { target: process.env.GUESSNYC_API || 'http://127.0.0.1:3005' },
     },
   },
   preview: {
